@@ -436,7 +436,7 @@ class PyCodeWriterBase(BaseWriter):
         """Return an attribute's type and whether it is read-only."""
         dtype_list_node = attr_node.element(DataTypeListNode)
         dtype_str = None
-        is_readonly = False
+        is_readonly = bool(attr_node.attributes.get("readonly", False))
         if not dtype_list_node.empty():
             dtype_nodes = find_children(dtype_list_node, DataTypeNode)
             dtype_str = make_union(dtype_nodes)
@@ -529,6 +529,8 @@ class PyCodeWriterBase(BaseWriter):
         if "generic-types" in class_node.attributes:
             gen_types = f"[{class_node.attributes['generic-types']}]"
 
+        if class_node.attributes.get("final", False):
+            wt.addln("@typing.final")
         if base_class_list_node.empty():
             wt.addln(f"class {name_node.astext()}{gen_types}:")
         else:

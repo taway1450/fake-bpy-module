@@ -446,7 +446,13 @@ class ClassDirective(rst.Directive):
             elif isinstance(child, AttributeNode):
                 attr_list_node.append_child(child)
             elif isinstance(child, DataNode):
+                # Blender's docs write a getset without a setter as `.. data::`
+                # saying "(read-only)"; other class data (`bl_rna`) is a class
+                # attribute.
                 attr_node = AttributeNode()
+                desc = child.element(DescriptionNode).astext()
+                if "(read-only)" in desc or "(readonly)" in desc:
+                    attr_node.attributes["readonly"] = True
                 for node in child.children:
                     attr_node.append_child(node)
                 attr_list_node.append_child(attr_node)

@@ -379,6 +379,40 @@ class BpyModuleTweakerTest(TransformerTestBase):
                                  strict=True):
             self.compare_with_file_contents(trans.pformat(), expect)
 
+    def test_make_bpy_props_property_deferred_final(self) -> None:
+        rst_files = ["make_bpy_props_property_deferred_final.rst"]
+        expect_files = ["make_bpy_props_property_deferred_final.xml"]
+        expect_transformed_files = [
+            "make_bpy_props_property_deferred_final_transformed.xml"
+        ]
+        rst_files = [f"{self.data_dir}/input/{f}" for f in rst_files]
+        expect_files = [f"{self.data_dir}/expect/{f}" for f in expect_files]
+        expect_transformed_files = [f"{self.data_dir}/expect/{f}"
+                                    for f in expect_transformed_files]
+
+        analyzer = BaseAnalyzer()
+        documents = analyzer.analyze(rst_files)
+
+        self.assertEqual(len(documents), len(expect_files))
+        for doc, expect in zip(documents, expect_files, strict=True):
+            self.compare_with_file_contents(doc.pformat(), expect)
+
+        transformer = Transformer([
+            "bpy_module_tweaker"
+        ], {
+            "bpy_module_tweaker": {
+                "tweak_items": [
+                    "make_bpy_props_property_deferred_final"
+                ]
+            }
+        })
+        transformed = transformer.transform(documents)
+
+        self.assertEqual(len(transformed), len(expect_transformed_files))
+        for trans, expect in zip(transformed, expect_transformed_files,
+                                 strict=True):
+            self.compare_with_file_contents(trans.pformat(), expect)
+
     def test_add_bpy_app_handlers_functions_data_types(self) -> None:
         rst_files = ["add_bpy_app_handlers_functions_data_types.rst"]
         expect_files = ["add_bpy_app_handlers_functions_data_types.xml"]

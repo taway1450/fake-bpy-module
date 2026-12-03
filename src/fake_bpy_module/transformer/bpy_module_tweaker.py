@@ -91,6 +91,23 @@ class BpyModuleTweaker(TransformerBase):
                 else:
                     arg_node.attributes["argument_type"] = "kwonlyarg"
 
+    def _make_bpy_props_property_deferred_final(
+            self, document: nodes.document) -> None:
+        module_name = get_first_child(
+            document, ModuleNode).element(NameNode).astext()
+        if module_name != "bpy.props":
+            return
+
+        # A C type without Py_TPFLAGS_BASETYPE: subclassing it raises. Its
+        # getsets have no setter, which the docs of older Blender versions
+        # do not say.
+        for class_node in find_children(document, ClassNode):
+            if class_node.element(NameNode).astext() == "_PropertyDeferred":
+                class_node.attributes["final"] = True
+                for attr_node in find_children(
+                        class_node.element(AttributeListNode), AttributeNode):
+                    attr_node.attributes["readonly"] = True
+
     def _add_bpy_app_handlers_functions_data_types(
             self, document: nodes.document) -> None:
         module_name = get_first_child(
@@ -368,6 +385,7 @@ class BpyModuleTweaker(TransformerBase):
             funcs = [
                 self._make_bpy_types_classes_methods_arguments_kwonlyargs,
                 self._make_bpy_prop_functions_arguments_kwonlyargs,
+                self._make_bpy_props_property_deferred_final,
                 self._add_bpy_app_handlers_functions_data_types,
                 self._make_bpy_app_handlers_persistent_decorator,
                 self._make_bpy_path_ensure_ext_generic,
