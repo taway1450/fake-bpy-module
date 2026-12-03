@@ -33,3 +33,30 @@
         <return>
             <description>
             <data-type-list>
+    <function function_type="function">
+        <name>
+            RemoveProperty
+        <description>
+            RemoveProperty description
+        <argument-list>
+            <argument argument_type="arg">
+                <name>
+                    cls
+                <description>
+                    RemoveProperty cls description
+                <default-value>
+                <data-type-list>
+                    <data-type>
+                        RemoveProperty cls type
+            <argument argument_type="arg">
+                <name>
+                    attr
+                <description>
+                    RemoveProperty attr description
+                <default-value>
+                <data-type-list>
+                    <data-type>
+                        RemoveProperty attr type
+        <return>
+            <description>
+            <data-type-list>

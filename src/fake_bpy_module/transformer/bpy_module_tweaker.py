@@ -80,10 +80,16 @@ class BpyModuleTweaker(TransformerBase):
 
         func_nodes = find_children(document, FunctionNode)
         for func_node in func_nodes:
+            func_name = func_node.element(NameNode).astext()
             arg_list_node = func_node.element(ArgumentListNode)
             arg_nodes = find_children(arg_list_node, ArgumentNode)
-            for arg_node in arg_nodes:
-                arg_node.attributes["argument_type"] = "kwonlyarg"
+            for index, arg_node in enumerate(arg_nodes):
+                # RemoveProperty parses `cls` as positional-only (`O|$s`):
+                # `RemoveProperty(Scene, attr="x")`.
+                if func_name == "RemoveProperty" and index == 0:
+                    arg_node.attributes["argument_type"] = "posonlyarg"
+                else:
+                    arg_node.attributes["argument_type"] = "kwonlyarg"
 
     def _add_bpy_app_handlers_functions_data_types(
             self, document: nodes.document) -> None:
